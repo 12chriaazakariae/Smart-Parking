@@ -1,0 +1,17 @@
+# Fichiers compilés Java
+out/
+bin/
+*.class
+*.jar
+
+# IDE (IntelliJ, Eclipse, VS Code)
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Système
+.DS_Store
+Thumbs.db
