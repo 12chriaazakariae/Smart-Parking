@@ -1,78 +1,80 @@
 package com.emsi.smartparking.model;
 
-import java.time.LocalTime;
-
-/**
- * Ticket de stationnement 100 % immuable (classe final, aucun setter, ID généré par AtomicInteger).
- * Ticket ClickUp : [T04] — Modèle POO Véhicules & Ticket Immuable.
- */
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 public final class Ticket {
-
-    public Ticket(
-            String immatriculation,
-            String categorieVehicule,
-            CoteEntree coteEntree,
-            int numeroPlace,
-            TypePlace typePlace,
-            boolean deuxiemePosition,
-            long tempsAttenteMs,
-            long dureeStationnementMs,
-            double coutDh,
-            LocalTime heureEntree,
-            LocalTime heureSortie) {
-        // TODO [T04] : Initialiser tous les champs private final + ID via AtomicInteger.getAndIncrement()
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    private static final AtomicInteger GENERATEUR_ID = new AtomicInteger(1);
+    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private final int idTicket;
+    private final String immatriculation;
+    private final String categorie;
+    private final CoteEntree coteEntree;
+    private final int numeroPlace;
+    private final TypePlace typePlace;
+    private final boolean electrique;
+    private final boolean deuxiemePosition;
+    private final long tempsAttenteMs;
+    private final long dureeStationnementMs;
+    private final double coutDh;
+    private final LocalDateTime horodatageSortie;
+    public Ticket( String immatriculation, String categorie, CoteEntree coteEntree, int numeroPlace, TypePlace typePlace, boolean electrique, boolean deuxiemePosition, long tempsAttenteMs, long dureeStationnementMs, double coutDh, LocalDateTime horodatageSortie) {
+        this.idTicket = GENERATEUR_ID.getAndIncrement();
+        this.immatriculation = Objects.requireNonNull(immatriculation, "Immatriculation obligatoire");
+        this.categorie = Objects.requireNonNull(categorie, "Catégorie obligatoire");
+        this.coteEntree = Objects.requireNonNull(coteEntree, "Côté d'entrée obligatoire");
+        this.numeroPlace = numeroPlace;
+        this.typePlace = Objects.requireNonNull(typePlace, "Type de place obligatoire");
+        this.electrique = electrique;
+        this.deuxiemePosition = deuxiemePosition;
+        this.tempsAttenteMs = Math.max(0L, tempsAttenteMs);
+        this.dureeStationnementMs = Math.max(0L, dureeStationnementMs);
+        this.coutDh = Math.max(0.0, coutDh);
+        this.horodatageSortie = horodatageSortie != null ? horodatageSortie : LocalDateTime.now();
     }
 
     public static void reinitialiserCompteurId() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        GENERATEUR_ID.set(1);
     }
-
-    public int getId() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public int getIdTicket(){
+        return idTicket;
     }
-
     public String getImmatriculation() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return immatriculation;
     }
-
-    public String getCategorieVehicule() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public String getCategorie() {
+        return categorie;
     }
-
     public CoteEntree getCoteEntree() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return coteEntree;
     }
-
     public int getNumeroPlace() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return numeroPlace;
     }
-
     public TypePlace getTypePlace() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return typePlace;
     }
-
+    public boolean isElectrique() {
+        return electrique;
+    }
     public boolean isDeuxiemePosition() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return deuxiemePosition;
     }
-
     public long getTempsAttenteMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return tempsAttenteMs;
     }
-
     public long getDureeStationnementMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return dureeStationnementMs;
     }
-
     public double getCoutDh() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return coutDh;
     }
-
-    public LocalTime getHeureEntree() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public LocalDateTime getHorodatageSortie() {
+        return horodatageSortie;
     }
-
-    public LocalTime getHeureSortie() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    @Override
+    public String toString(){
+        return String.format("Ticket#%03d | %s (%s) | Entrée=%s | Place #%d (%s%s) | Attente=%dms | Durée=%.2fh | Coût=%.2f DH | Sortie=%s", idTicket, immatriculation, categorie, coteEntree, numeroPlace, typePlace, deuxiemePosition ? ", 2ème pos" : "", tempsAttenteMs, (double) dureeStationnementMs / Vehicule.MS_PAR_HEURE_SIMULEE, coutDh, horodatageSortie.format(FORMAT_HEURE));
     }
 }
