@@ -1,90 +1,91 @@
 package com.emsi.smartparking.model;
-
-/**
- * Classe abstraite mère de la hiérarchie des véhicules (POO : héritage, polymorphisme).
- * Échelle verrouillée : 1000 ms = 1 heure simulée ; court séjour <= 2500 ms (2.5h).
- * Ticket ClickUp : [T04] — Modèle POO Véhicules & Ticket Immuable.
- */
+import java.util.Objects;
 public abstract class Vehicule {
-
-    /** 1 heure simulée = 1000 millisecondes en temps réel (contrat verrouillé). */
     public static final long MS_PAR_HEURE_SIMULEE = 1000L;
-
-    /** Seuil maximal d'un court séjour : 2h30 simulées (contrat verrouillé). */
     public static final long SEUIL_COURT_SEJOUR_MS = 2500L;
-
+    private final String immatriculation;
+    private final CoteEntree coteEntree;
+    private final long dureePrevueMs;
+    private final long patienceMaxMs;
+    private final double tarifHoraire;
+    // volatile : lir par  moteur/moniteur et modifiés par le thread véhicule 
+    private volatile long heureEntreePlaceMs;
+    private volatile long heureSortiePrevueMs;
+    private volatile StatutVehicule statut;
     protected Vehicule(
             String immatriculation,
             CoteEntree coteEntree,
             long dureePrevueMs,
             long patienceMaxMs,
-            double tarifHoraireDh) {
-        // TODO [T04] : Initialiser les champs immuables et les champs volatile (statut = EN_FILE)
+            double tarifHoraire) {
+        this.immatriculation = Objects.requireNonNull(immatriculation, "Immatriculation obligatoire");
+        this.coteEntree = Objects.requireNonNull(coteEntree, "Côté d'entrée obligatoire");
+        if (dureePrevueMs <= 0L) {
+            throw new IllegalArgumentException("La durée prévue doit être strictement positive");
+        }
+        if (patienceMaxMs < 0L) {
+            throw new IllegalArgumentException("La patience maximale ne peut pas être négative");
+        }
+        this.dureePrevueMs = dureePrevueMs;
+        this.patienceMaxMs = patienceMaxMs;
+        this.tarifHoraire = tarifHoraire;
+        this.statut = StatutVehicule.EN_FILE;
     }
-
     public abstract TypePlace getTypePlaceRequis();
-
     public abstract String getCategorie();
-
     public abstract boolean estEligibleDeuxiemePosition();
-
     public boolean estCourtSejour() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return dureePrevueMs <= SEUIL_COURT_SEJOUR_MS;
     }
-
-    public void marquerDebutStationnement(long maintenantMs, boolean deuxiemePosition) {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public void marquerDebutStationnement(long heureDebutMs, boolean deuxiemePosition) {
+        this.heureEntreePlaceMs = heureDebutMs;
+        this.heureSortiePrevueMs = heureDebutMs + this.dureePrevueMs;
+        this.statut = deuxiemePosition ? StatutVehicule.GARE_2EME_POS : StatutVehicule.GARE_NORMAL;
     }
-
     public long getTempsRestantMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        if (heureSortiePrevueMs == 0L) {
+            return 0L;
+        }
+        return Math.max(0L, heureSortiePrevueMs - System.currentTimeMillis());
     }
-
-    public double calculerCout(long dureeReelleMs, boolean deuxiemePosition) {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public double calculerCout(long dureeMs, boolean est2emePos) {
+        double heures = Math.max(0.5, (double) Math.max(0L, dureeMs) / MS_PAR_HEURE_SIMULEE);
+        double cout = heures * tarifHoraire;
+        if (est2emePos) {
+            cout *= 0.90; // Remise de 10 % en 2ème position
+        }
+        return Math.round(cout * 100.0) / 100.0;
     }
-
     public String getImmatriculation() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return immatriculation;
     }
-
     public CoteEntree getCoteEntree() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return coteEntree;
     }
-
     public long getDureePrevueMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return dureePrevueMs;
     }
-
     public long getPatienceMaxMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return patienceMaxMs;
     }
-
-    public double getTarifHoraireDh() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    public double getTarifHoraire() {
+        return tarifHoraire;
     }
-
-    public long getHeureArriveeMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
-    }
-
     public long getHeureEntreePlaceMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return heureEntreePlaceMs;
     }
-
     public long getHeureSortiePrevueMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return heureSortiePrevueMs;
     }
-
     public StatutVehicule getStatut() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        return statut;
     }
-
     public void setStatut(StatutVehicule statut) {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+        this.statut = Objects.requireNonNull(statut, "Statut obligatoire");
     }
-
-    public double getDureePrevueHeures() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T04");
+    @Override
+    public String toString() {
+        return String.format(
+                "%s[%s, %s, %.1fh, statut=%s]", getCategorie(), immatriculation, coteEntree, (double) dureePrevueMs / MS_PAR_HEURE_SIMULEE, statut);
     }
 }
