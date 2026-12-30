@@ -1,34 +1,59 @@
 package com.emsi.smartparking.engine;
 
+import java.util.LinkedList;
+
 /**
- * File bornée Producteur-Consommateur implémentée exclusivement avec
- * synchronized + while + wait() + notifyAll() (programme EMSI TD9 — zéro BlockingQueue).
- * Ticket ClickUp : [T06] — Journal Asynchrone Producteur-Consommateur.
+ * File bornée Producteur-Consommateur : synchronized + while + wait() + notifyAll().
+ * Ticket ClickUp : [T06].
  */
 public class CanalEvenements {
 
+    private final LinkedList<EvenementParking> file = new LinkedList<>();
+    private final int capaciteMax;
+    private boolean ferme = false;
+
     public CanalEvenements(int capaciteMax) {
-        // TODO [T06] : Initialiser LinkedList<EvenementParking>, capaciteMax, ferme = false
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        this.capaciteMax = capaciteMax;
     }
 
     public synchronized void publier(EvenementParking evenement) {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        while (file.size() >= capaciteMax && !ferme) {
+            try {
+                wait();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        if (ferme) {
+            return;
+        }
+        file.addLast(evenement);
+        notifyAll();
     }
 
     public synchronized EvenementParking consommer() throws InterruptedException {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        while (file.isEmpty() && !ferme) {
+            wait();
+        }
+        if (file.isEmpty()) {
+            return null;
+        }
+        EvenementParking evenement = file.removeFirst();
+        notifyAll();
+        return evenement;
     }
 
     public synchronized void fermer() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        ferme = true;
+        notifyAll();
     }
 
     public synchronized int taille() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return file.size();
     }
 
     public synchronized boolean estFerme() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return ferme;
     }
 }

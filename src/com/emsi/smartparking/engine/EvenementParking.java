@@ -1,10 +1,11 @@
 package com.emsi.smartparking.engine;
 
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Événement horodaté 100 % immuable publié sur CanalEvenements.
- * Enum TypeEvenement définitif dès [T02] ; implémentation complète dans [T06].
+ * Ticket ClickUp : [T06].
  */
 public final class EvenementParking {
 
@@ -22,32 +23,43 @@ public final class EvenementParking {
         ALERTE
     }
 
+    private final LocalTime horodatage;
+    private final String source;
+    private final String matricule;
+    private final TypeEvenement type;
+    private final String message;
+
     public EvenementParking(String source, String matricule, TypeEvenement type, String message) {
-        // TODO [T06] : Initialiser horodatage = LocalTime.now() et tous les champs private final
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        this.horodatage = LocalTime.now();
+        this.source = source;
+        this.matricule = matricule;
+        this.type = type;
+        this.message = message;
     }
 
     public LocalTime getHorodatage() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return horodatage;
     }
 
     public String getSource() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return source;
     }
 
     public String getMatricule() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return matricule;
     }
 
     public TypeEvenement getType() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return type;
     }
 
     public String getMessage() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        return message;
     }
 
     public String formater() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T06");
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
+        return String.format("%s | %-15s | %-10s | %-18s | %s",
+                horodatage.format(format), source, matricule, type, message);
     }
 }
