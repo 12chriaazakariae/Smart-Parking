@@ -2,12 +2,26 @@ package com.emsi.smartparking.simulation;
 
 import com.emsi.smartparking.model.CoteEntree;
 import com.emsi.smartparking.model.StatutVehicule;
+import com.emsi.smartparking.model.Vehicule;
+
+import java.util.Objects;
 
 /**
  * Résultat immuable retourné par Future<BilanVehicule> à la fin d'une TacheVehicule.
  * Ticket ClickUp : [T07] — Stratégies Lambdas, Supplier<Vehicule> & BilanVehicule.
  */
 public final class BilanVehicule {
+
+     private final String immatriculation;
+    private final String categorie;
+    private final CoteEntree coteEntree;
+    private final StatutVehicule statutFinal;
+    private final int numeroPlace;
+    private final boolean deuxiemePosition;
+    private final long tempsAttenteMs;
+    private final long dureeStationnementMs;
+    private final double coutDh;
+    private final String message;
 
     public BilanVehicule(
             String immatriculation,
@@ -21,46 +35,60 @@ public final class BilanVehicule {
             double coutDh,
             String message) {
         // TODO [T07] : Initialiser tous les champs private final
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        this.immatriculation = Objects.requireNonNull(immatriculation, "Immatriculation Obligatoire");
+        this.categorie = Objects.requireNonNull(categorie, "Catégorie obligatoire");
+        this.coteEntree = Objects.requireNonNull(coteEntree, "Côté d'entrée obligatoire");
+        this.statutFinal = Objects.requireNonNull(statutFinal, "Statut final obligatoire");
+        this.numeroPlace = numeroPlace;
+        this.deuxiemePosition = deuxiemePosition;
+        this.tempsAttenteMs = Math.max(0L, tempsAttenteMs);
+        this.dureeStationnementMs = Math.max(0L, dureeStationnementMs);
+        this.coutDh = Math.max(0.0, coutDh);
+        this.message = message != null ? message : "";
+
     }
 
     public String getImmatriculation() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return immatriculation;
     }
 
     public String getCategorie() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return categorie;
     }
 
     public CoteEntree getCoteEntree() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return coteEntree;
     }
 
     public StatutVehicule getStatutFinal() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return statutFinal;
     }
 
     public int getNumeroPlace() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return numeroPlace;
     }
 
     public boolean isDeuxiemePosition() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return  deuxiemePosition;
     }
 
     public long getTempsAttenteMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return tempsAttenteMs;
     }
 
     public long getDureeStationnementMs() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return dureeStationnementMs;
     }
 
     public double getCoutDh() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return coutDh;
     }
 
     public String getMessage() {
-        throw new UnsupportedOperationException("À implémenter dans le ticket T07");
+        return message;
+    }
+    @Override public String toString(){
+        String infoPlace = numeroPlace == -1 ? "Aucune (abandon)" : "#" +numeroPlace + (deuxiemePosition ? "(2ème pos)" : "");
+        return String.format( "Bilan[%s (%s) | %s | Statut=%s | Place=%s | Attente=%dms | Durée=%.2fh | Coût=%.2f DH | %s]", immatriculation, categorie, coteEntree , statutFinal, infoPlace, tempsAttenteMs, (double) dureeStationnementMs / Vehicule.MS_PAR_HEURE_SIMULEE, coutDh, message );
     }
 }
